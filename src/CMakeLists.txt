@@ -20,7 +20,7 @@ include(sources.list)
 
 if(INCLUDE_COMPILER AND EXISTS "${VC4C_HEADER_PATH}")
 	target_compile_definitions(VC4CL PUBLIC -DCOMPILER_HEADER="${VC4C_HEADER_PATH}" -DVC4C_TOOLS_HEADER="${VC4C_TOOLS_HEADER_PATH}" -DHAS_COMPILER=1)
-	target_link_libraries(VC4CL ${VC4CC_LIBRARY} ${SYSROOT_LIBRARY_FLAGS})
+	target_link_libraries(VC4CL ${VC4CC_LIBRARY} ${VC4CC_ADDITIONAL_LIBRARIES} ${SYSROOT_LIBRARY_FLAGS})
 endif()
 
 if(MOCK_HAL)
@@ -76,20 +76,22 @@ set_target_properties(
 
 find_program(
 	CLANG_FORMAT_PATH
-	NAMES clang-format clang-format-3.8 clang-format-3.9 clang-format-4.0 clang-format-5.0 clang-format-6.0 clang-format-7 clang-format-8 clang-format-9
+	NAMES clang-format clang-format-17 clang-format-16 clang-format-15 clang-format-14 clang-format-13 clang-format-12 clang-format-11 clang-format-10 clang-format-9 clang-format-8 clang-format-7 clang-format-6.0 clang-format-5.0 clang-format-4.0 clang-format-3.9 clang-format-3.8
 	HINTS "/usr/bin" "/usr/local/bin"
 )
 
 if(CLANG_FORMAT_PATH)
 	message (STATUS "found clang-format: ${CLANG_FORMAT_PATH}")
-	get_target_property(VC4CL_SRCS VC4CL SOURCES)
-	add_custom_target(
-		clang-format
-		COMMAND ${CLANG_FORMAT_PATH}
-		-i ${VC4CL_SRCS}
-		WORKING_DIRECTORY
-		${CMAKE_CURRENT_SOURCE_DIR}
-	)
+	if(NOT TARGET clang-format)
+		get_target_property(VC4CL_SRCS VC4CL SOURCES)
+		add_custom_target(
+			clang-format
+			COMMAND ${CLANG_FORMAT_PATH}
+			-i ${VC4CL_SRCS}
+			WORKING_DIRECTORY
+			${CMAKE_CURRENT_SOURCE_DIR}
+		)
+	endif()
 else()
   message (WARNING "clang-format not found: strongly recommend to use it before commit!")
 endif()

@@ -7,8 +7,8 @@ include(CheckSymbolExists)
 # General configuration
 ####
 option(INCLUDE_COMPILER "Includes the VC4C compiler" ON)
-option(BUILD_TESTING "Build testing program" OFF)
-option(BUILD_ICD "Build with support for ICD" OFF)
+option(BUILD_TESTING "Build testing program" ON)
+option(BUILD_ICD "Build with support for ICD" ON)
 option(IMAGE_SUPPORT "Experimental image support" OFF)
 # Option to enable/disable cross compilation
 option(CROSS_COMPILE "Cross compile for Raspbian" OFF)
@@ -31,7 +31,7 @@ endif()
 project (VC4CL VERSION 0.4.${BUILD_NUMBER})
 
 # Set C++ standard to C++14 without any extensions (e.g. GNU)
-set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_CXX_FLAGS_DEBUG "-g3 -rdynamic")
@@ -48,7 +48,7 @@ endif()
 include(cmake/flags.cmake)
 
 # clang-tidy
-find_program(CLANG_TIDY NAMES clang-tidy clang-tidy-5.0 clang-tidy-6.0 clang-tidy-7 clang-tidy-8)
+find_program(CLANG_TIDY NAMES clang-tidy clang-tidy-17 clang-tidy-16 clang-tidy-15 clang-tidy-14 clang-tidy-13 clang-tidy-12 clang-tidy-11 clang-tidy-10 clang-tidy-9 clang-tidy-8 clang-tidy-7 clang-tidy-6.0 clang-tidy-5.0)
 if(ADVANCED_CHECKS AND CLANG_TIDY)
     message(STATUS "Enabling clang-tidy compile time checks: ${CLANG_TIDY}")
     set(CMAKE_CXX_CLANG_TIDY "${CLANG_TIDY}")

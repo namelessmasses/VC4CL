@@ -13,6 +13,41 @@ if(INCLUDE_COMPILER)
 	else()
 		message(STATUS "No VC4C compiler library found!")
 	endif()
+
+	set(VC4CC_ADDITIONAL_LIBRARIES "")
+	set(_VC4CC_LLVM_HINTS "/usr/lib/llvm-17/lib" "/usr/lib/llvm-16/lib" "/usr/lib/llvm-15/lib" "/usr/local/lib")
+
+	find_package(LLVM 17 QUIET CONFIG)
+	find_package(Clang 17 QUIET CONFIG)
+	if(TARGET clang-cpp)
+		list(APPEND VC4CC_ADDITIONAL_LIBRARIES clang-cpp)
+	elseif(TARGET clang-cpp-17)
+		list(APPEND VC4CC_ADDITIONAL_LIBRARIES clang-cpp-17)
+	endif()
+	if(TARGET LLVM)
+		list(APPEND VC4CC_ADDITIONAL_LIBRARIES LLVM)
+	endif()
+
+	if(NOT VC4CC_ADDITIONAL_LIBRARIES)
+		find_library(CLANG_CPP_LIBRARY
+			NAMES clang-cpp-17 clang-cpp libclang-cpp-17 libclang-cpp
+			HINTS ${_VC4CC_LLVM_HINTS})
+		if(CLANG_CPP_LIBRARY)
+			list(APPEND VC4CC_ADDITIONAL_LIBRARIES ${CLANG_CPP_LIBRARY})
+		endif()
+
+		find_library(LLVM_LIBRARY
+			NAMES LLVM-17 LLVM libLLVM-17 libLLVM
+			HINTS ${_VC4CC_LLVM_HINTS})
+		if(LLVM_LIBRARY)
+			list(APPEND VC4CC_ADDITIONAL_LIBRARIES ${LLVM_LIBRARY})
+		endif()
+	endif()
+
+	if(VC4CC_ADDITIONAL_LIBRARIES)
+		list(REMOVE_DUPLICATES VC4CC_ADDITIONAL_LIBRARIES)
+		message(STATUS "Additional VC4C link libraries: ${VC4CC_ADDITIONAL_LIBRARIES}")
+	endif()
 	if(VC4C_HEADER_PATH)
 		find_file(VC4C_TOOLS_HEADER_PATH "tools.h" HINTS "${PROJECT_SOURCE_DIR}/lib/vc4c/include" "${PROJECT_SOURCE_DIR}/../VC4C/include" "/usr/local/include/vc4cc" "/usr/include/vc4cc")
 		message(STATUS "VC4C compiler header found at: ${VC4C_HEADER_PATH}")

@@ -47,7 +47,7 @@ namespace vc4cl
          *
          * @return whether or not the execution was successful.
          */
-        inline CHECK_RETURN bool waitFor()
+        CHECK_RETURN inline bool waitFor()
         {
             if(status != ExecutionState::PENDING)
                 return status == ExecutionState::PASSED;
